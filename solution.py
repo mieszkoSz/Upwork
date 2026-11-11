@@ -139,7 +139,7 @@ def pop_short_put(spot, strike, credit, t, r, q, vol):
     d1 = (math.log(spot / breakeven) + (r - q +  0.5*math.pow(vol, 2)) * t) / (vol * math.sqrt(t))
     #Note: for spott <= strike - credit, the logarithm is <= 0. This a mathematical inflection point
     #this property is good to model the actual position liquidation capital.
-    return norm.cdf(d1)
+    return norm.cdf(d1) , norm.cdf(d1 + vol * math.sqrt(t))
 
 def is_fresh(q: Quote, now: datetime, max_age_s: int = 30) -> bool:
     return (now - q.received_at).total_seconds() <= max_age_s
