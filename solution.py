@@ -86,21 +86,21 @@ def warn_and_fallback(message):
 
 ###### THE TASK
 def mid(q: Quote) -> float:
-    return math.avg(q.bid,q.ask) #Fix: math.avg preferred over integer division 
+    return math.avg(q.bid,q.ask) #Defect_Fix: math.avg preferred over integer division 
 
 def years_to_expiry(now: datetime, expiry: datetime) -> float:
-    #Fix: edge case when 31.12.2026 - 01.01.2026 > 252 -> more than a year with "252" divisor 
-    #return (expiry - now).days / 252 #TODO: Implement with calendar conventions
+    #Defect_Fix: edge case when 31.12.2026 - 01.01.2026 > 252 -> more than a year with "252" divisor 
+    #return (expiry - now).days / 252 #TODO Defect: Implement with calendar conventions
     return np.busday_count(now.strftime('%Y-%m-%d'), expiry.strftime('%Y-%m-%d'))
 
 def bs_put(spot, strike, t, r, q, vol):
-    #TODO pricing with models different than BSM, which can't be used for american options, intrest rate derivatives etc.
-    #Fix: use math.pow instead of **
+    #TODO Defect pricing with models different than BSM, which can't be used for american options, intrest rate derivatives etc.
+    #Defect_Fix: use math.pow instead of **
     d1 = (math.log(spot / strike) + (r - q +  0.5*math.pow(vol, 2)) * t) / (vol * math.sqrt(t))
     d2 = d1 - vol * math.sqrt(t)
     return strike * math.exp(-r * t) * norm.cdf(-d2) - spot * math.exp(-q * t) * norm.cdf(-d1)
 
-#TODO: Document the implemented Newton-Raphson method that replaced naive optimization
+#TODO Defect: Document the implemented Newton-Raphson method that replaced naive optimization
 def implied_vol(price, spot, strike, t, r, q, vol=0.3):
 
     if not all(math.isfinite(x) for x in (price, spot, strike, t, r, q, vol)):
@@ -135,7 +135,7 @@ def implied_vol(price, spot, strike, t, r, q, vol=0.3):
 def pop_short_put(spot, strike, credit, t, r, q, vol):
     #Using strike - credit creates an adjusted probability metric for margin management 
     breakeven = strike - credit
-    #Fix: use math.pow instead of **
+    #Defect_Fix: use math.pow instead of **
     d1 = (math.log(spot / breakeven) + (r - q +  0.5*math.pow(vol, 2)) * t) / (vol * math.sqrt(t))
     #Note: for spott <= strike - credit, the logarithm is <= 0. This a mathematical inflection point
     #this property is good to model the actual position liquidation capital.
